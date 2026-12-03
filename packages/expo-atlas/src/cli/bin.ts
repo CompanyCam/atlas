@@ -1,41 +1,38 @@
 #!/usr/bin/env node
-import arg from 'arg';
-import chalk from 'chalk';
 import open from 'open';
-import path from 'path';
+import path from 'node:path';
+import { parseArgs, styleText } from 'node:util';
 
 import { createServer } from './createServer';
 import { resolveOptions } from './resolveOptions';
 
-export type Input = typeof args;
+export type Input = typeof input;
 
-const args = arg({
-  // Types
-  '--help': Boolean,
-  '--port': Number,
-  '--version': Boolean,
-  '--no-open': Boolean,
-  // Aliases
-  '-h': '--help',
-  '-p': '--port',
-  '-v': '--version',
+const input = parseArgs({
+  allowPositionals: true,
+  options: {
+    port: { type: 'string', short: 'p' },
+    'no-open': { type: 'boolean' },
+    help: { type: 'boolean', short: 'h' },
+    version: { type: 'boolean', short: 'v' },
+  },
 });
 
-if (args['--version']) {
+if (input.values.version) {
   console.log(require('../../package.json').version);
   process.exit(0);
 }
 
-if (args['--help']) {
+if (input.values.help) {
   printLines([
-    chalk.bold('Usage'),
-    `  ${chalk.dim('$')} expo-atlas ${chalk.dim('[atlas file]')}`,
+    styleText('bold', 'Usage'),
+    `  ${styleText('dim', '$')} expo-atlas ${styleText('dim', '[atlas file]')}`,
     '',
-    chalk.bold('Options'),
-    `  --port${chalk.dim(', -p')}      Port to listen on`,
+    styleText('bold', 'Options'),
+    `  --port${styleText('dim', ', -p')}      Port to listen on`,
     `  --no-open       Do not open the browser automatically`,
-    `  --help${chalk.dim(', -h')}      Displays this message`,
-    `  --version${chalk.dim(', -v')}   Displays the current version`,
+    `  --help${styleText('dim', ', -h')}      Displays this message`,
+    `  --version${styleText('dim', ', -v')}   Displays the current version`,
   ]);
   process.exit(0);
 }
@@ -44,15 +41,15 @@ process.on('SIGINT', () => process.exit(0));
 process.on('SIGTERM', () => process.exit(0));
 
 async function run() {
-  const options = await resolveOptions(args);
+  const options = await resolveOptions(input);
   const server = createServer(options);
 
   server.listen(options.port, () => {
     const href = `http://localhost:${options.port}`;
 
     printLines([
-      `Expo Atlas is ready on: ${chalk.underline(href)}`,
-      `  ${chalk.dim(`Using: ${options.atlasFile}`)}`,
+      `Expo Atlas is ready on: ${styleText('underline', href)}`,
+      `  ${styleText('dim', `Using: ${options.atlasFile}`)}`,
     ]);
 
     if (options.browserOpen) {
